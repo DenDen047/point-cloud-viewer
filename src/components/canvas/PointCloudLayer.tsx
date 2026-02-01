@@ -101,7 +101,7 @@ export default function PointCloudLayer() {
 
   // Center camera on point cloud when FIRST loaded (not on filter changes)
   useEffect(() => {
-    if (currentFile && geometry && !initializedRef.current) {
+    if (currentFile && !initializedRef.current) {
       const center = currentFile.bounds.getCenter(new Vector3())
       const size = currentFile.bounds.getSize(new Vector3())
       const maxDim = Math.max(size.x, size.y, size.z)
@@ -113,7 +113,7 @@ export default function PointCloudLayer() {
       initializedRef.current = true
       invalidate()
     }
-  }, [currentFile, geometry, camera, invalidate])
+  }, [currentFile, camera, invalidate])
 
   // Reset initialization flag when file changes
   useEffect(() => {

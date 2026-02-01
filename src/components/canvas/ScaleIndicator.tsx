@@ -11,10 +11,14 @@ export default function ScaleIndicator() {
     if (!currentFile) return null
 
     const size = currentFile.bounds.getSize(new Vector3())
+    
+    // 点群は-90度回転されているので、座標を入れ替える
+    // 元のY -> 新しいZ (垂直)
+    // 元のZ -> 新しいY (水平)
     return {
       x: size.x.toFixed(2),
-      y: size.y.toFixed(2),
-      z: size.z.toFixed(2),
+      y: size.z.toFixed(2), // 元のZ -> 新しいY
+      z: size.y.toFixed(2), // 元のY -> 新しいZ
     }
   }, [currentFile])
 
@@ -22,21 +26,22 @@ export default function ScaleIndicator() {
 
   return (
     <Html
-      fullscreen
+      position={[0, 0, 0]}
       style={{
+        position: 'fixed',
+        top: '80px',
+        left: '360px',
         pointerEvents: 'none',
         userSelect: 'none',
+        zIndex: 1000,
       }}
     >
       <Paper
         sx={{
-          position: 'absolute',
-          top: 16,
-          left: 16,
           p: 1.5,
           backgroundColor: 'rgba(26, 26, 26, 0.9)',
           backdropFilter: 'blur(8px)',
-          minWidth: 150,
+          minWidth: 180,
         }}
         elevation={4}
       >
@@ -50,7 +55,7 @@ export default function ScaleIndicator() {
           Y: {scaleInfo.y} m
         </Typography>
         <Typography variant="caption" component="div" sx={{ fontFamily: 'monospace' }}>
-          Z: {scaleInfo.z} m
+          Z: {scaleInfo.z} m (vertical)
         </Typography>
       </Paper>
     </Html>
