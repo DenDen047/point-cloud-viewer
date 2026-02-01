@@ -1,4 +1,4 @@
-import { useMemo, useEffect } from 'react'
+import { useMemo, useEffect, useRef } from 'react'
 import { useThree } from '@react-three/fiber'
 import { BufferGeometry, BufferAttribute, Vector3 } from 'three'
 import { useStore } from '../../store/useStore'
@@ -10,7 +10,8 @@ export default function PointCloudLayer() {
   const pointSize = useStore((state) => state.settings.pointSize)
   const minIntensity = useStore((state) => state.filters.minIntensity)
   const maxIntensity = useStore((state) => state.filters.maxIntensity)
-  const { camera } = useThree()
+  const { camera, invalidate } = useThree()
+  const initializedRef = useRef(false)
 
   // Filter points based on intensity
   const filteredData = useMemo(() => {
@@ -94,31 +95,38 @@ export default function PointCloudLayer() {
     if (geometry && colors) {
       geometry.setAttribute('color', new BufferAttribute(colors, 3))
       geometry.attributes.color.needsUpdate = true
+      invalidate() // Force re-render when colors change
     }
-  }, [geometry, colors])
+  }, [geometry, colors, invalidate])
 
-  // Center camera on point cloud when loaded
+  // Center camera on point cloud when FIRST loaded (not on filter changes)
   useEffect(() => {
-    if (currentFile && geometry) {
+    if (currentFile && geometry && !initializedRef.current) {
       const center = currentFile.bounds.getCenter(new Vector3())
       const size = currentFile.bounds.getSize(new Vector3())
       const maxDim = Math.max(size.x, size.y, size.z)
       
-      camera.position.set(center.x + maxDim, center.y + maxDim, center.z + maxDim)
+      // Position camera diagonally from center for XY-horizontal view
+      camera.position.set(center.x + maxDim, center.y + maxDim, center.z + maxDim * 1.5)
       camera.lookAt(center)
       camera.updateProjectionMatrix()
+      initializedRef.current = true
+      invalidate()
     }
-  }, [currentFile, geometry, camera])
+  }, [currentFile, geometry, camera, invalidate])
+
+  // Reset initialization flag when file changes
+  useEffect(() => {
+    initializedRef.current = false
+  }, [currentFile?.id])
 
   if (!currentFile || !geometry) return null
 
   return (
-    <points geometry={geometry}>
-      <pointsMaterial
-        size={pointSize}
-        vertexColors={true}
-        sizeAttenuation={true}
-      />
-    </points>
+    <group rotation={[-Math.PI / 2, 0, 0]}>
+      <points geometry={geometry}>
+        <pointsMaterial size={pointSize} vertexColors={true} sizeAttenuation={true} />
+      </points>
+    </group>
   )
 }
