@@ -1,7 +1,6 @@
-import { Html } from '@react-three/drei'
 import { Vector3 } from 'three'
 import { useStore } from '../../store/useStore'
-import { Typography, Paper } from '@mui/material'
+import { Typography, Paper, Box } from '@mui/material'
 import { useMemo } from 'react'
 
 export default function ScaleIndicator() {
@@ -25,12 +24,11 @@ export default function ScaleIndicator() {
   if (!scaleInfo) return null
 
   return (
-    <Html
-      position={[0, 0, 0]}
-      style={{
-        position: 'fixed',
-        top: '80px',
-        left: '360px',
+    <Box
+      sx={{
+        position: 'absolute',
+        top: 80,
+        left: 340,
         pointerEvents: 'none',
         userSelect: 'none',
         zIndex: 1000,
@@ -58,6 +56,6 @@ export default function ScaleIndicator() {
           Z: {scaleInfo.z} m (vertical)
         </Typography>
       </Paper>
-    </Html>
+    </Box>
   )
 }

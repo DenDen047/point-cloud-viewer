@@ -2,7 +2,6 @@ import { Canvas } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import PointCloudLayer from './PointCloudLayer'
 import SceneHelpers from './SceneHelpers'
-import ScaleIndicator from './ScaleIndicator'
 
 export default function ViewerCanvas() {
   return (
@@ -16,7 +15,6 @@ export default function ViewerCanvas() {
       <OrbitControls makeDefault />
       <SceneHelpers />
       <PointCloudLayer />
-      <ScaleIndicator />
     </Canvas>
   )
 }
