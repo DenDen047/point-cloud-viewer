@@ -1,6 +1,6 @@
 import { useMemo, useEffect, useRef } from 'react'
 import { useThree } from '@react-three/fiber'
-import { BufferGeometry, BufferAttribute, Vector3 } from 'three'
+import { BufferGeometry, BufferAttribute, Vector3, Euler } from 'three'
 import { useStore } from '../../store/useStore'
 import { generateIntensityColors, generatePlainColors } from '../../lib/utils/colorMaps'
 
@@ -122,8 +122,11 @@ export default function PointCloudLayer() {
 
   if (!currentFile || !geometry) return null
 
+  // X軸周りに-90度回転してXY平面を水平に
+  const rotation = new Euler(-Math.PI / 2, 0, 0)
+
   return (
-    <group rotation={[-Math.PI / 2, 0, 0]}>
+    <group rotation={rotation}>
       <points geometry={geometry}>
         <pointsMaterial size={pointSize} vertexColors={true} sizeAttenuation={true} />
       </points>
